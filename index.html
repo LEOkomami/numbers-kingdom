@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="icon-512.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <link rel="manifest" href="manifest.json">
+  <title>ממלכת המספרים</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="translations.js"></script>
+  <script src="questions.js"></script>
+</head>
+
+<body>
+  <header>
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+      <div>
+        <h1 data-t="headerTitle">ממלכת המספרים 🏰</h1>
+        <div class="sub" data-t="headerSub">סופרים, מחברים ומחסרים עד 10 ואוספים חיות פלא.</div>
+      </div>
+      <div class="controls">
+        <span class="pill"><span data-t="player">שחקן/ית:</span> <b id="activeProfileName">-</b></span>
+        <select id="langSelect" class="langSelect" title="Language">
+          <option value="he">🇮🇱 עברית</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="de">🇩🇪 Deutsch</option>
+        </select>
+        <button class="btn icon" id="toggleSoundBtn" title="צלילים" type="button">🔊</button>
+        <button class="btn" id="leaderboardBtn" data-t="leaderboardBtn" type="button">טבלת האלופים</button>
+        <button class="btn" id="profilesBtn" data-t="profilesBtn" type="button">פרופילים</button>
+        <button class="btn danger" id="resetProfileBtn" data-t="resetBtn" type="button">איפוס התקדמות</button>
+        <button class="btn icon help" id="helpBtn" title="עזרה" type="button">?</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="hd">
+        <strong data-t="choose">בחרו מספר</strong>
+        <button class="btn warn" id="newBoardBtn" hidden data-t="newBoard">לוח חדש 👑</button>
+        <div class="controls">
+          <span class="pill"><span data-t="progressLabel">מספרים</span> <b id="progressCount" dir="ltr">0/11</b></span>
+        </div>
+      </div>
+
+      <div class="gridWrap">
+        <div id="grid" class="numberGrid" dir="ltr"></div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="bd">
+        <div class="gameBox">
+
+          <div class="stats">
+            <div class="stat">
+              <div class="k" data-t="scorePoints">נקודות</div>
+              <div class="v" id="totalPoints">0</div>
+            </div>
+            <div class="stat">
+              <div class="k" data-t="scoreAnimals">חיות</div>
+              <div class="v" id="animalsCount">0</div>
+            </div>
+            <div class="stat" id="crownsStat" style="display:none;">
+              <div class="k" data-t="scoreCrowns">כתרים</div>
+              <div class="v" id="crownsCount">0</div>
+            </div>
+          </div>
+
+
+          <div class="panel">
+            <div class="qTop">
+              <div class="pill" data-t="collectionTitle">אוסף חיות הפנטזיה</div>
+              <button class="btn tiny" id="openKingdomBtn" data-t="openKingdomBtn" type="button">צפה בכל
+                הממלכה</button>
+            </div>
+            <div class="collection" id="collection"></div>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modalBack" id="modalBack" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Profiles">
+      <div class="mhd">
+        <div class="pill" data-t="profilesTitle">פרופילים</div>
+        <div class="controls">
+          <button class="btn" id="closeModalBtn" data-t="closeBtn" type="button">סגור</button>
+        </div>
+      </div>
+      <div class="mbd">
+        <div class="note" style="font-size: 18px; line-height: 1.5; font-weight: 700; color: var(--text);"
+          data-t="profileNote">לכל פרופיל יש התקדמות ואוסף נפרדים. זה נשמר על המחשב הזה בלבד.</div>
+
+        <div style="margin-top:12px;" class="profiles" id="profilesList"></div>
+
+        <div style="margin-top:14px;">
+          <div class="mhd">
+            <div class="pill" data-t="createProfileTitle">יצירת פרופיל חדש</div>
+          </div>
+          <div class="mbd">
+            <div class="controls formRow">
+              <input type="text" maxlength="20" id="newProfileName" class="textInput" placeholder="שם (לדוגמה: ריי)"
+                data-t-placeholder="namePlace" />
+              <select id="newProfileAvatar" title="Avatar">
+                <option value="🦊">🦊</option>
+                <option value="🦁">🦁</option>
+                <option value="🦄">🦄</option>
+                <option value="🐬">🐬</option>
+                <option value="🐸">🐸</option>
+                <option value="🐵">🐵</option>
+                <option value="🐼">🐼</option>
+                <option value="🐞">🐞</option>
+                <option value="🦋">🦋</option>
+              </select>
+              <button class="btn primary" id="createProfileBtn" data-t="createBtn" type="button">צור וכנס
+                לממלכה</button>
+            </div>
+          </div>
+          <div class="note" style="margin-top:10px;" data-t="profileTip">טיפ: אפשר ליצור גם פרופיל לאחות, או מצב "אורח" בשביל חברים.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modalBack" id="numberModal" aria-hidden="true">
+    <div class="modal" style="width: min(520px, 100%);" role="dialog" aria-modal="true" aria-label="Number">
+      <div class="mhd">
+        <div class="pill" id="numberModalPill"></div>
+        <div class="controls">
+          <button class="btn" id="closeNumberBtn" data-t="closeBtn" type="button">סגור</button>
+        </div>
+      </div>
+      <div class="mbd">
+        <div class="bigNumber" id="numberModalChar"></div>
+        <div id="numberPreview"></div>
+        <div class="note" style="text-align:center; font-weight:800;" data-t="numberModalNote">מתחילים בספירה. כל שלב פותח את השלב הבא!</div>
+        <div id="levelsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modalBack" id="levelModal" aria-hidden="true">
+    <div class="modal" style="width: min(560px, 100%);" role="dialog" aria-modal="true" aria-label="Level">
+      <div class="mhd">
+        <div class="pill" id="levelTitle">שלב</div>
+        <div class="controls">
+          <button class="btn icon help tiny" id="qHelpBtn" type="button">?</button>
+          <button class="btn" id="closeLevelBtn" data-t="closeBtn" type="button">סגור</button>
+        </div>
+      </div>
+      <div id="qHelpContent"
+        style="display:none; padding:15px; background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1); font-size:14px; color:var(--text);">
+        <div id="qHelpText" style="font-weight:800;"></div>
+      </div>
+      <div class="mbd" style="text-align:center;">
+        <div class="bigNumber" dir="ltr" id="levelNumberChar" style="font-size:52px; margin:0 0 6px;"></div>
+        <div id="levelInstruction" class="note" style="font-size:17px; margin-bottom:12px; font-weight:800; color:var(--text);">
+        </div>
+        <div id="levelContainer" dir="ltr"
+          style="position:relative; width:100%; min-height:300px; margin:0 auto; background:rgba(0,0,0,.3); border-radius:24px; overflow:hidden; border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; flex-direction:column;">
+          <!-- Content injected via JS -->
+        </div>
+        <div class="foundPill" id="levelProgressPill" dir="ltr"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modalBack" id="kingdomModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Kingdom">
+      <div class="mhd">
+        <div class="pill" data-t="kingdomTitle">הממלכה שלי: כל החיות שאספת</div>
+        <div class="controls">
+          <button class="btn" id="closeKingdomBtn" data-t="closeBtn" type="button">סגור</button>
+        </div>
+      </div>
+      <div class="mbd">
+        <div class="kingdomGrid" id="kingdomGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modalBack" id="leaderboardModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Leaderboard">
+      <div class="mhd">
+        <div class="pill" data-t="leaderboardTitle">טבלת האלופים 🏆</div>
+        <div class="controls">
+          <button class="btn" id="closeLeaderboardBtn" data-t="closeBtn" type="button">סגור</button>
+        </div>
+      </div>
+      <div class="mbd">
+        <div class="note" data-t="leaderboardNote">כל השחקנים/ות בממלכה וההישגים שלהם:</div>
+        <div id="leaderboardList" style="margin-top:15px; display:grid; gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modalBack" id="welcomeModal" aria-hidden="true" style="z-index: 2000;">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Welcome">
+      <div class="mhd">
+        <div class="pill" data-t="welcomeTitle">ברוכים הבאים לממלכת המספרים! 🏰</div>
+        <select id="welcomeLangSelect" class="langSelect" style="padding: 6px 10px; font-size: 12px; width: auto;">
+          <option value="he">🇮🇱 עברית</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="de">🇩🇪 Deutsch</option>
+        </select>
+      </div>
+      <div class="mbd" style="text-align: center;">
+        <div style="font-size: 20px; margin-bottom: 20px; line-height: 1.6;" data-t="welcomeText">בחרו מספר ולחצו על התמונות כדי לספור.<br>אחר כך ננסה גם חיבור וחיסור!</div>
+
+        <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 25px;">
+          <div class="stat">
+            <div class="v">🔢</div>
+            <div class="k" data-t="wLearn">סופרים</div>
+          </div>
+          <div class="stat">
+            <div class="v">🦁</div>
+            <div class="k" data-t="wCollect">אספו חיות</div>
+          </div>
+          <div class="stat">
+            <div class="v">⭐</div>
+            <div class="k" data-t="wScore">צברו נקודות</div>
+          </div>
+        </div>
+
+        <button class="btn primary" id="startGameBtn" style="font-size: 20px; padding: 15px 30px; width: 100%;"
+          data-t="startAdv">מתחילים בהרפתקה! 🚀</button>
+
+        <label class="skip"><input type="checkbox" id="skipWelcome"> <span data-t="dontShow">אל תציג זאת שוב</span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="modalBack" id="helpModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Help">
+      <div class="mhd">
+        <div class="pill" data-t="helpTitle">מדריך לממלכה 📖</div>
+        <div class="controls">
+          <button class="btn" id="closeHelpBtn" data-t="closeBtn" type="button">סגור</button>
+        </div>
+      </div>
+      <div class="mbd" style="max-height: 70vh; overflow-y: auto;">
+        <div style="margin-bottom:20px;">
+          <h3 style="color:var(--accent); margin-bottom:10px;" data-t="helpIntroTitle">איך משחקים?</h3>
+          <p style="line-height:1.6;" data-t="helpIntroText">בחרו מספר בלוח. קודם לומדים לזהות אותו ולספור. אחר כך מחברים ומחסרים עד 10. לחצו על הקובייה לתרגול מעורב ללא ניקוד.</p>
+        </div>
+        <div style="margin-bottom:20px;">
+          <h3 style="color:var(--accent); margin-bottom:10px;" data-t="helpPointsTitle">שיטת הנקודות 💎</h3>
+          <p style="line-height:1.6;" data-t="helpPointsText">מקבלים 10 נקודות על ספירה, 20 על חיבור ו־30 על חיסור. בכל שלב חדש מקבלים חיה. אפשר לנסות שוב כמה שרוצים.</p>
+        </div>
+        <div>
+          <h3 style="color:var(--accent); margin-bottom:10px;" data-t="helpPrestigeTitle">כתרים ומלכות 👑</h3>
+          <p style="line-height:1.6;" data-t="helpPrestigeText">השלימו את שלב הספירה בכל המספרים מ־0 עד 10 כדי לזכות בכתר. תוכלו להמשיך לשחק או להתחיל לוח חדש.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="successOverlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="successTitle" data-t="successTitle">⭐ מעולה! ⭐</div>
+    <div class="successExpr" dir="auto" id="successOverlayExpr"></div>
+    <div class="successPoints" id="successOverlayPoints">+10 נקודות</div>
+    <div id="successAnimal" style="margin-top:10px; text-align:center; display:none;">
+      <div style="font-size:70px;" id="successAnimalEmoji"></div>
+      <div style="font-size:20px; font-weight:1000;" id="successAnimalName"></div>
+    </div>
+    <div class="controls" id="rewardActions">
+      <button class="btn" id="boardBtn" data-t="board">חזרה ללוח</button>
+      <button class="btn primary" id="nextBtn" data-t="next">השלב הבא</button>
+    </div>
+    <div id="prestigeSection" style="display:none; margin-top:20px; text-align:center; animation: fadeIn 0.8s ease;">
+      <h3 data-t="prestigeTitle">הישג ענק! 👑</h3>
+      <p class="note" style="font-size:16px;" data-t="prestigeDesc">להמשיך לחיבור ולחיסור או להתחיל לוח חדש? לוח חדש מאפס את החיות והשלבים ושומר את הנקודות והכתרים.</p>
+      <div style="display:flex; gap:12px; justify-content:center; margin-top:10px;">
+        <button class="btn primary" id="prestigeBtn" data-t="prestigeBtn"
+          style="font-size:18px; padding:12px 24px;">התחל הרפתקה חדשה</button>
+        <button class="btn" id="keepPlayingBtn" data-t="keepPlayingBtn"
+          style="font-size:18px; padding:12px 24px;">ממשיכים לשחק</button>
+      </div>
+    </div>
+  </div>
+
+  <footer
+    style="text-align:center; padding: 20px 0; color: rgba(255,255,255,0.3); font-weight: 900; letter-spacing: 2px; font-size: 14px;">
+    <div>A KONAMI APP</div>
+    <a href="https://buymeacoffee.com/leokonami" target="_blank" rel="noopener noreferrer"
+      style="display:inline-flex; align-items:center; gap:6px; margin-top:8px; text-decoration:none; color:rgba(255,209,102,0.6); font-size:12px; transition:opacity 0.2s;">
+      <span style="font-size:16px;">☕</span> Buy me a coffee
+    </a>
+  </footer>
+
+  <script src="game.js"></script>
+</body>
+</html>
