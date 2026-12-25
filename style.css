@@ -771,6 +771,31 @@ select option {
     margin: 8px 0 4px;
 }
 
+.readNumber {
+    position: relative;
+    padding: 0 4px;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-shadow: inherit;
+    cursor: pointer;
+}
+
+.readNumber:hover, .readNumber:active { background: var(--glassBorder); }
+#numberModalChar .readNumber::after {
+    content: "🔊";
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 24px;
+    text-shadow: none;
+}
+
 /* Number board */
 [hidden] { display: none !important; }
 body { min-height: 100vh; }

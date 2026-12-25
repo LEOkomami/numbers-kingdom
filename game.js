@@ -180,6 +180,7 @@ function getAnimalName(animal) {
 
 function setLanguage(lang) {
   if (!translations[lang]) return;
+  if (lang !== state.lang) numberAudio.pause();
   state.lang = lang;
   for (const p of Object.values(state.profiles)) {
     if (p.defaultPlayer) p.name = t('playerOne');
@@ -209,15 +210,48 @@ function setLanguage(lang) {
   updateUI();
 }
 
-// ---------- Screens ----------
+// ---------- Sound ----------
 const tap = new Audio('tap.wav');
 tap.volume = 0.55;
+const numberAudio = new Audio();
+
 function pop() {
   if (!state.soundEnabled) return;
   tap.currentTime = 0;
   tap.play().catch(() => {});
 }
 
+// Reuse one player so a fast second tap always replaces the previous word.
+function speakNumber(number) {
+  if (!state.soundEnabled || state.lang !== 'he') return;
+  numberAudio.pause();
+  numberAudio.src = 'sounds/he-' + number + '.mp3';
+  numberAudio.play().catch(() => {});
+}
+
+// Only make visible digits replayable. A question mark never speaks the answer.
+function showNumbers(container, text) {
+  if (!state.soundEnabled || state.lang !== 'he') {
+    container.textContent = text;
+    return;
+  }
+  container.replaceChildren();
+  for (const part of String(text).split(/(\d+)/)) {
+    if (!/^\d+$/.test(part)) {
+      container.append(part);
+      continue;
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'readNumber';
+    button.textContent = part;
+    button.setAttribute('aria-label', 'השמעת המספר ' + word(Number(part)));
+    button.onclick = () => speakNumber(Number(part));
+    container.append(button);
+  }
+}
+
+// ---------- Screens ----------
 let activePanel = null;
 function showPanel(panel) {
   if (activePanel) {
@@ -286,7 +320,10 @@ function buildGrid() {
     tile.innerHTML = `<span class="digit">${number}</span><span dir="auto" class="word">${word(number)}</span>
       <span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`;
     tile.insertBefore(dots(number), tile.lastElementChild);
-    tile.onclick = () => openNumberModal(number);
+    tile.onclick = () => {
+      speakNumber(number);
+      openNumberModal(number);
+    };
     els.grid.append(tile);
   }
   const mix = document.createElement('button');
@@ -298,7 +335,7 @@ function buildGrid() {
 
 function openNumberModal(number) {
   els.numberModalPill.textContent = word(number);
-  els.numberModalChar.textContent = number;
+  showNumbers(els.numberModalChar, number);
   els.numberPreview.replaceChildren(dots(number));
   els.levelsList.replaceChildren();
   const p = getActiveProfile();
@@ -347,7 +384,7 @@ function renderQuestion() {
   let solved = false;
   let counted = 0;
   els.qHelpText.textContent = t('help_level' + (math ? kind === 'add' ? 2 : 3 : 1));
-  els.levelNumberChar.textContent = math ? expr + '?' : kind === 'count' ? '?' : answer;
+  showNumbers(els.levelNumberChar, math ? expr + '?' : kind === 'count' ? '?' : answer);
   els.levelInstruction.textContent = t(kind);
   els.levelProgressPill.textContent = `${run.index + 1} / ${run.questions.length}`;
   board.innerHTML = `<div class="scene"></div><div class="answers"></div><div class="hint" dir="auto" role="status"></div>`;
@@ -355,7 +392,7 @@ function renderQuestion() {
 
   function correct() {
     solved = true;
-    els.levelNumberChar.textContent = expr + answer;
+    showNumbers(els.levelNumberChar, expr + answer);
     hint.textContent = `✓ ${word(answer)}`;
     board.classList.add('solved');
     for (const button of board.querySelectorAll('button')) button.disabled = true;
@@ -384,10 +421,11 @@ function renderQuestion() {
       if (gone) item.setAttribute('aria-hidden', 'true');
       else item.onclick = () => {
         if (solved || item.disabled) return;
-        pop();
         item.disabled = true;
         item.classList.add('counted');
         item.dataset.count = ++counted;
+        if (state.lang === 'he') speakNumber(counted);
+        else pop();
         if (kind === 'touch') {
           answers.textContent = `${counted} / ${answer}`;
           if (counted === answer) correct();
@@ -424,12 +462,13 @@ function renderQuestion() {
     choice.textContent = value;
     choice.onclick = () => {
       if (solved) return;
+      speakNumber(value);
       if (value !== answer) {
         choice.classList.add('retry');
         hint.textContent = t('again');
         return;
       }
-      pop();
+      if (state.lang !== 'he') pop();
       choice.classList.add('right');
       correct();
     };
@@ -740,7 +779,10 @@ function closeHelpModal() {
 
 function toggleSound() {
   state.soundEnabled = !state.soundEnabled;
-  if (!state.soundEnabled) tap.pause();
+  if (!state.soundEnabled) {
+    tap.pause();
+    numberAudio.pause();
+  }
 
   updateUI();
   save();
