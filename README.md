@@ -2,7 +2,7 @@
 
 [Play Numbers Kingdom](https://leokomami.github.io/numbers-kingdom/)
 
-A counting game for young children, with the same profiles, fantasy animals and crowns as ABC Kingdom, Alefbet Kingdom and Multiplication Kingdom. Hebrew is the default language. English and German are available on the welcome screen and the board.
+A counting game for young children, with the same profiles, fantasy animals and crowns as ABC Kingdom, Alefbet Kingdom and Multiplication Kingdom. Play on a tablet or computer. Phones show a notice in Hebrew. Hebrew is the default language. English and German are available on the welcome screen and the board.
 
 ## Play
 

@@ -1,10 +1,10 @@
 const PREFIX = 'numbers-kingdom-' + self.registration.scope;
-const CACHE = PREFIX + 'v1';
-const ASSETS = ['./index.html', './game.js', './questions.js', './translations.js',
-  './style.css', './tap.wav', './manifest.json', './icon-512.png'];
+const CACHE = PREFIX + 'v2';
+const ASSETS = ['./index.html', './game.js?v=2', './questions.js', './translations.js',
+  './device-check.js', './style.css?v=2', './tap.wav', './manifest.json', './icon-512.png'];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {

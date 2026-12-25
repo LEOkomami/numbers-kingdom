@@ -1,5 +1,6 @@
 (function () {
 'use strict';
+if (document.documentElement.classList.contains('phone')) return;
 const STORAGE_KEY = 'numbers_kingdom_v1';
 const NUMBERS = Array.from({length: 11}, (_, i) => i);
 const els = Object.fromEntries(Array.from(document.querySelectorAll("[id]"), el => [el.id, el]));

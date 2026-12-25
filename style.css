@@ -663,6 +663,32 @@ select {
     margin-bottom: 6px;
 }
 
+#mobileBlock { display: none; }
+
+html.phone body > :not(#mobileBlock) {
+    display: none !important;
+}
+
+html.phone #mobileBlock {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    background: #0b0f1e;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#mobileBlock div { font-size: 60px; }
+#mobileBlock h2 { margin: 12px 0 0; font-size: 24px; color: var(--text); }
+#mobileBlock p { margin: 10px 0 0; text-wrap: balance; }
+#mobileBlock p:first-of-type { font-size: 18px; font-weight: 700; }
+
 #successOverlay {
     position: fixed;
     inset: 0;

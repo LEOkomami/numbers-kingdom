@@ -13,12 +13,19 @@
   <link rel="apple-touch-icon" href="icon-512.png">
   <link rel="manifest" href="manifest.json">
   <title>ממלכת המספרים</title>
-  <link rel="stylesheet" href="style.css">
+  <script src="device-check.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
   <script src="translations.js"></script>
   <script src="questions.js"></script>
 </head>
 
 <body>
+  <section id="mobileBlock" lang="he" dir="rtl" aria-labelledby="mobileTitle">
+    <div aria-hidden="true">📱</div>
+    <h2 id="mobileTitle">משחקי הממלכה</h2>
+    <p>המשחק מותאם למחשבים ולטאבלטים בלבד.</p>
+    <p>נא לפתוח את האתר ממכשיר עם מסך גדול יותר כדי לשחק.</p>
+  </section>
   <header>
     <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap;">
       <div>
@@ -299,6 +306,6 @@
     </a>
   </footer>
 
-  <script src="game.js"></script>
+  <script src="game.js?v=2"></script>
 </body>
 </html>
