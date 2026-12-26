@@ -20,7 +20,13 @@ The first win on each level earns a new animal and 10, 20 or 30 points respectiv
 
 ## Run locally
 
-Open `index.html` directly, or run `npx http-server . -p 8080` in this folder and visit [localhost](http://localhost:8080/) to test offline support. There is no build step. The game saves progress in this browser under `numbers_kingdom_v1`. No login or analytics are required.
+Open `index.html` directly, or run `npx http-server . -p 8080` in this folder and visit [localhost](http://localhost:8080/) to test offline support. There is no build step. The game saves progress in this browser under `numbers_kingdom_v1`. No login is required.
+
+## Analytics
+
+The online GitHub Pages game uses the shared Kingdom Google Analytics 4 stream `G-R72F3FHJ8B`. It reports page views, profile actions, language and sound changes, help and collection views, number selections, level starts and completions, operation changes, rewards and board restarts. Profile names, local profile IDs and individual answers stay out of game events. Google signals and ad personalization are disabled in the tag configuration.
+
+Level names use the selected number and level, such as `3_l2`, or `mixed_practice`. Replays and practice report `first_time: false` and earn no rewards. Opening the game locally, offline or on a blocked phone skips analytics.
 
 ## Development
 

@@ -5,6 +5,36 @@ const STORAGE_KEY = 'numbers_kingdom_v1';
 const NUMBERS = Array.from({length: 11}, (_, i) => i);
 const els = Object.fromEntries(Array.from(document.querySelectorAll("[id]"), el => [el.id, el]));
 
+// Share the Kingdom GA4 stream. Keep local play and offline sessions independent
+// of the tag. Only send game metadata, never profile names, IDs or answers.
+function setupAnalytics() {
+  if (location.origin !== 'https://leokomami.github.io' || !navigator.onLine) {
+    return () => {};
+  }
+  const measurementId = 'G-R72F3FHJ8B';
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', measurementId, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    page_location: location.origin + location.pathname
+  });
+
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+  let available = true;
+  script.onerror = () => { available = false; };
+  document.head.append(script);
+  return (name, params = {}) => {
+    if (available && navigator.onLine) gtag('event', name, params);
+  };
+}
+
+const track = setupAnalytics();
+
 const animalPool = [
   { emoji: "🦊", id: "fox" },
   { emoji: "🐺", id: "wolf" },
@@ -286,6 +316,7 @@ function showWelcome() {
 }
 
 function closeWelcome() {
+  track('tutorial_begin');
   if (els.skipWelcome.checked) {
     try { localStorage.setItem(STORAGE_KEY + '_skipWelcome', 'true'); } catch {}
   }
@@ -321,6 +352,7 @@ function buildGrid() {
       <span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`;
     tile.insertBefore(dots(number), tile.lastElementChild);
     tile.onclick = () => {
+      track('select_content', {content_type: 'number', item_id: String(number)});
       speakNumber(number);
       openNumberModal(number);
     };
@@ -357,9 +389,17 @@ function openNumberModal(number) {
 
 // ---------- Play ----------
 let session = null;
+let lastOperation = null;
 function startLevel(number, level) {
   const questions = level ? Questions.lesson(number,level) : Questions.practice();
-  session = {number, level, questions, index:0, icons: shuffle(icons)};
+  const levelName = level ? number + '_l' + level : 'mixed_practice';
+  session = {number, level, levelName, questions, index:0, icons: shuffle(icons)};
+  const operation = level === 2 ? 'add' : level === 3 ? 'subtract' : null;
+  if (operation && lastOperation && operation !== lastOperation) {
+    track('change_operation', {operation});
+  }
+  lastOperation = operation;
+  track('level_start', {level_name: levelName});
   els.levelTitle.textContent = level ? `${signs[level]} ${t('level'+level+'Title')}` : '🎲 '+ t('mixed');
   els.qHelpContent.style.display = 'none';
   showPanel(els.levelModal);
@@ -478,7 +518,7 @@ function renderQuestion() {
 
 // ---------- Rewards ----------
 function finishLevel() {
-  const {number, level} = session;
+  const {number, level, levelName} = session;
   const p = getActiveProfile();
   session = null;
   const first = !!level && !levelDone(p,number,level);
@@ -489,14 +529,21 @@ function finishLevel() {
     record['l'+level] = true;
     const animal = getNextAnimalFor(`${number}:l${level}`);
     p.animals.push(animal);
-    p.stats.points += 10 * level;
-    if (crown) p.crowns++;
+    const earned = 10 * level;
+    p.stats.points += earned;
+    track('earn_virtual_currency', {value: earned, virtual_currency_name: 'points'});
+    track('unlock_animal', {item_id: animal.emoji, item_name: getAnimalName(animal)});
+    if (crown) {
+      track('unlock_achievement', {achievement_id: 'numbers_complete', crowns_before: p.crowns});
+      p.crowns++;
+    }
     save();
     buildGrid();
     updateUI();
     els.successAnimalEmoji.textContent = animal.emoji;
     els.successAnimalName.textContent = getAnimalName(animal);
   }
+  track('level_end', {level_name: levelName, success: true, first_time: first});
   els.successOverlayExpr.textContent = crown ? t('crownEarned') :
     level ? `${number} · ${t('level'+level+'Title')}` : '🎲';
   els.successOverlayPoints.textContent = first ? t('successPoints',{n:10*level}) : t('practiceMsg');
@@ -521,6 +568,7 @@ function finishLevel() {
 function startNewAdventure() {
   const p = getActiveProfile();
   if (numbersCompletedCount(p) !== NUMBERS.length || !confirm(t('confirmBoard'))) return;
+  track('prestige', {crowns_count: p.crowns});
   p.numbers = {};
   p.animals = [];
   save();
@@ -554,7 +602,7 @@ function renderCollection() {
 }
 
 function openKingdomModal() {
-
+  track('view_item_list', {item_list_name: 'Kingdom'});
   showPanel(els.kingdomModal);
 
   renderKingdomModal();
@@ -663,6 +711,7 @@ function renderProfilesModal() {
 
       if (action === "select") {
         state.activeProfileId = id;
+        track('select_profile', {method: 'existing_profile'});
 
         save();
         closeProfilesModal();
@@ -676,6 +725,7 @@ function renderProfilesModal() {
         const ok = confirm(t('confirmDelete', { name: p.name }));
         if (!ok) return;
 
+        track('delete_profile');
         delete state.profiles[id];
         if (state.activeProfileId === id) {
           state.activeProfileId = Object.keys(state.profiles)[0] || null;
@@ -702,6 +752,7 @@ function createProfile() {
   const p = defaultProfile(name, avatar);
   state.profiles[p.id] = p;
   state.activeProfileId = p.id;
+  track('sign_up', {method: 'profile_creation'});
 
   els.newProfileName.value = "";
   save();
@@ -719,6 +770,7 @@ function resetActiveProfile() {
   const ok = confirm(t('confirmReset'));
   if (!ok) return;
 
+  track('reset_progress', {numbers_completed: numbersCompletedCount(p)});
   p.numbers = {};
   p.animals = [];
   p.stats = { points: 0 };
@@ -769,7 +821,7 @@ function toggleQHelp() {
 }
 
 function openHelpModal() {
-
+  track('view_help');
   showPanel(els.helpModal);
 }
 
@@ -779,6 +831,7 @@ function closeHelpModal() {
 
 function toggleSound() {
   state.soundEnabled = !state.soundEnabled;
+  track('toggle_sound', {enabled: state.soundEnabled});
   if (!state.soundEnabled) {
     tap.pause();
     numberAudio.pause();
@@ -841,7 +894,10 @@ function wire() {
   els.prestigeBtn.addEventListener("click", startNewAdventure);
   els.keepPlayingBtn.addEventListener("click", closePanel);
 
-  const onLangChange = (e) => setLanguage(e.target.value);
+  const onLangChange = (e) => {
+    setLanguage(e.target.value);
+    track('change_language', {language: state.lang});
+  };
   if (els.langSelect) els.langSelect.addEventListener("change", onLangChange);
   if (els.welcomeLangSelect) els.welcomeLangSelect.addEventListener("change", onLangChange);
 }

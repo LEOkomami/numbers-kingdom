@@ -1,6 +1,6 @@
 const PREFIX = 'numbers-kingdom-' + self.registration.scope;
-const CACHE = PREFIX + 'v3';
-const ASSETS = ['./index.html', './game.js?v=3', './questions.js', './translations.js',
+const CACHE = PREFIX + 'v4';
+const ASSETS = ['./index.html', './game.js?v=4', './questions.js', './translations.js',
   './device-check.js', './style.css?v=3', './tap.wav', './manifest.json', './icon-512.png',
   ...Array.from({length: 11}, (_, n) => './sounds/he-' + n + '.mp3')];
 
